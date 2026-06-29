@@ -1,0 +1,50 @@
+@page "/competitors/{CompetitorId}/pricing"
+@inject HttpClient Http
+
+<h3>Pricing History</h3>
+
+@if (changes is null)
+{
+    <p>Loading...</p>
+}
+else if (!changes.Any())
+{
+    <p>No pricing changes recorded yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Date</th><th>Change</th><th>Score</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in changes)
+            {
+                <tr>
+                    <td>@c.DetectedAt.ToLocalTime()</td>
+                    <td>@c.DiffSummary</td>
+                    <td>@($"{c.SignificanceScore:P0}")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter] public string CompetitorId { get; set; } = "";
+
+    private List<ChangeItem>? changes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        changes = await Http.GetFromJsonAsync<List<ChangeItem>>(
+            $"/api/v1/competitors/{CompetitorId}/pricing-history?from={DateTime.UtcNow.AddYears(-1):O}");
+    }
+
+    private class ChangeItem
+    {
+        public DateTime DetectedAt { get; set; }
+        public string? DiffSummary { get; set; }
+        public double SignificanceScore { get; set; }
+    }
+}

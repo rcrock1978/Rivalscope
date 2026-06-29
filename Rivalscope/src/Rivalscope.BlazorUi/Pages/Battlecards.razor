@@ -1,0 +1,54 @@
+@page "/competitors/{CompetitorId}/battlecard"
+@inject HttpClient Http
+
+<h3>Battlecard</h3>
+
+@if (battlecard is null)
+{
+    <p>No battlecard yet. <button @onclick="GenerateBattlecard" class="btn btn-primary">Generate</button></p>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5>Version @battlecard.Version</h5>
+            <p>Last updated: @battlecard.LastUpdatedAt.ToLocalTime()</p>
+            <pre>@battlecard.SectionsJson</pre>
+            <button @onclick="RevertBattlecard" class="btn btn-warning">Revert</button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string CompetitorId { get; set; } = "";
+
+    private BattlecardItem? battlecard;
+
+    protected override async Task OnInitializedAsync()
+    {
+        battlecard = await Http.GetFromJsonAsync<BattlecardItem>(
+            $"/api/v1/competitors/{CompetitorId}/battlecard");
+    }
+
+    private async Task GenerateBattlecard()
+    {
+        var sections = "{ \"pricing\": {}, \"features\": {}, \"positioning\": {} }";
+        await Http.PostAsJsonAsync($"/api/v1/competitors/{CompetitorId}/battlecard",
+            new { SectionsJson = sections, CompetitorId = CompetitorId });
+        await OnInitializedAsync();
+    }
+
+    private async Task RevertBattlecard()
+    {
+        await Http.PostAsJsonAsync($"/api/v1/competitors/{CompetitorId}/battlecard/revert",
+            new { Version = battlecard?.Version ?? 1 });
+        await OnInitializedAsync();
+    }
+
+    private class BattlecardItem
+    {
+        public int Version { get; set; }
+        public string SectionsJson { get; set; } = "";
+        public DateTime LastUpdatedAt { get; set; }
+    }
+}

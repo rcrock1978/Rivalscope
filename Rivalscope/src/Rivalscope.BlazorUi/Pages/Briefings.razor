@@ -1,0 +1,61 @@
+@page "/competitors/{CompetitorId}/briefings"
+@inject HttpClient Http
+
+<h3>Briefings</h3>
+
+@if (briefings is null)
+{
+    <p>Loading...</p>
+}
+else if (!briefings.Any())
+{
+    <p>No briefings yet. <button @onclick="GenerateBriefing" class="btn btn-primary">Generate Briefing</button></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Title</th><th>Period</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var b in briefings)
+            {
+                <tr>
+                    <td>@b.Title</td>
+                    <td>@b.TimeRangeStart.ToShortDateString() - @b.TimeRangeEnd.ToShortDateString()</td>
+                    <td>@b.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter] public string CompetitorId { get; set; } = "";
+
+    private List<BriefingItem>? briefings;
+
+    protected override async Task OnInitializedAsync()
+    {
+        briefings = await Http.GetFromJsonAsync<List<BriefingItem>>(
+            $"/api/v1/competitors/{CompetitorId}/briefings");
+    }
+
+    private async Task GenerateBriefing()
+    {
+        var end = DateTime.UtcNow;
+        var start = end.AddDays(-7);
+        await Http.PostAsJsonAsync($"/api/v1/competitors/{CompetitorId}/briefings",
+            new { TimeRangeStart = start, TimeRangeEnd = end });
+        await OnInitializedAsync();
+    }
+
+    private class BriefingItem
+    {
+        public Guid Id { get; set; }
+        public string Title { get; set; } = "";
+        public DateTime TimeRangeStart { get; set; }
+        public DateTime TimeRangeEnd { get; set; }
+        public string Status { get; set; } = "";
+    }
+}

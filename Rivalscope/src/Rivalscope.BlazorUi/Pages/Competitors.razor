@@ -1,0 +1,54 @@
+@page "/competitors"
+@inject HttpClient Http
+
+<h3>Competitors</h3>
+
+@if (competitors is null)
+{
+    <p>Loading...</p>
+}
+else if (!competitors.Any())
+{
+    <p>No competitors yet. <a href="/competitors/new">Add your first competitor</a> to get started.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Sources</th>
+                <th>Status</th>
+                <th>Last Change</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in competitors)
+            {
+                <tr>
+                    <td>@c.Name</td>
+                    <td>@c.SourceCount</td>
+                    <td>@c.State</td>
+                    <td>@c.LastChangeAt</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<CompetitorSummary>? competitors;
+
+    protected override async Task OnInitializedAsync()
+    {
+        competitors = await Http.GetFromJsonAsync<List<CompetitorSummary>>("/api/v1/competitors");
+    }
+
+    private class CompetitorSummary
+    {
+        public string Name { get; set; } = "";
+        public int SourceCount { get; set; }
+        public string State { get; set; } = "";
+        public string? LastChangeAt { get; set; }
+    }
+}

@@ -1,0 +1,66 @@
+@page "/competitors/{CompetitorId}/changes"
+@inject HttpClient Http
+
+<h3>Recent Changes</h3>
+
+@if (changes is null)
+{
+    <p>Loading...</p>
+}
+else if (!changes.Any())
+{
+    <p>No recent changes detected for this competitor.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Summary</th>
+                <th>Significance</th>
+                <th>Feedback</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in changes)
+            {
+                <tr>
+                    <td>@c.DetectedAt.ToLocalTime()</td>
+                    <td>@c.DiffSummary</td>
+                    <td>@($"{c.SignificanceScore:P0}")</td>
+                    <td>
+                        <button @onclick="() => SubmitFeedback(c.Id, 'Relevant')" class="btn btn-sm btn-success">Relevant</button>
+                        <button @onclick="() => SubmitFeedback(c.Id, 'Irrelevant')" class="btn btn-sm btn-warning">Irrelevant</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter] public string CompetitorId { get; set; } = "";
+
+    private List<ChangeItem>? changes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        changes = await Http.GetFromJsonAsync<List<ChangeItem>>(
+            $"/api/v1/competitors/{CompetitorId}/changes?minScore=0.1");
+    }
+
+    private async Task SubmitFeedback(Guid changeId, string feedback)
+    {
+        await Http.PostAsJsonAsync($"/api/v1/changes/{changeId}/feedback",
+            new { feedback });
+    }
+
+    private class ChangeItem
+    {
+        public Guid Id { get; set; }
+        public DateTime DetectedAt { get; set; }
+        public string? DiffSummary { get; set; }
+        public double SignificanceScore { get; set; }
+    }
+}

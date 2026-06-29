@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rivalscope — Competitive Intelligence Platform</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #06b6d4;
+    --bg-dark: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-2: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --border: rgba(148,163,184,0.15);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  .slide {
+    min-height: 100vh;
+    padding: 60px 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    scroll-snap-align: start;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .slide-content { max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  .badge {
+    display: inline-block;
+    background: rgba(37,99,235,0.15);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    border: 1px solid rgba(37,99,235,0.25);
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 72px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  h2 {
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 700;
+    margin-bottom: 32px;
+    color: var(--text);
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+
+  p, li { font-size: 16px; line-height: 1.7; color: var(--text-muted); }
+  p { margin-bottom: 16px; }
+
+  .grid {
+    display: grid;
+    gap: 24px;
+  }
+
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+
+  .blue { background: rgba(37,99,235,0.15); color: #60a5fa; }
+  .green { background: rgba(34,197,94,0.15); color: #4ade80; }
+  .purple { background: rgba(168,85,247,0.15); color: #c084fc; }
+  .orange { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .cyan { background: rgba(6,182,212,0.15); color: #22d3ee; }
+  .red { background: rgba(239,68,68,0.15); color: #f87171; }
+
+  .card h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .card p { font-size: 14px; }
+
+  .stat-row {
+    display: flex; gap: 24px; margin: 32px 0; flex-wrap: wrap;
+  }
+
+  .stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    text-align: center;
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .stat-number {
+    font-size: 36px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+
+  .flow-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin: 32px 0; flex-wrap: wrap;
+  }
+
+  .flow-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 110px;
+    font-size: 13px; font-weight: 600;
+    color: var(--text);
+  }
+
+  .flow-step .step-label { font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .flow-arrow { font-size: 20px; color: var(--accent); padding: 0 8px; }
+
+  .tag {
+    display: inline-block;
+    background: var(--bg-card-2);
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin: 3px;
+  }
+
+  .architecture-diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre;
+    overflow-x: auto;
+    color: var(--text);
+  }
+
+  .architecture-diagram .hl { color: var(--accent); font-weight: 600; }
+  .architecture-diagram .dim { color: var(--text-muted); }
+
+  .timeline { position: relative; padding-left: 32px; margin: 24px 0; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--primary), var(--accent));
+  }
+  .timeline-item { position: relative; margin-bottom: 28px; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -28px; top: 6px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid var(--bg-dark);
+  }
+  .timeline-item h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .timeline-item p { font-size: 14px; margin: 0; }
+
+  .slide-number {
+    position: absolute;
+    bottom: 30px; right: 40px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .subtitle {
+    font-size: 18px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .slide { padding: 40px 24px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .stat-row { flex-direction: column; }
+    .flow-row { gap: 8px; }
+    .flow-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide" style="justify-content: center; text-align: center;">
+  <div class="slide-content" style="text-align: center;">
+    <div class="badge" style="margin-bottom: 24px;">🚀 OPEN SOURCE · MVP COMPLETE</div>
+    <h1 style="font-size: clamp(42px, 6vw, 88px);">Rivalscope</h1>
+    <p style="font-size: clamp(20px, 2.2vw, 32px); font-weight: 300; color: var(--text-muted); margin-bottom: 16px;">
+      Competitive Intelligence · Automated
+    </p>
+    <p style="font-size: 15px; color: var(--text-muted); max-width: 600px; margin: 0 auto 40px;">
+      Monitor competitors automatically. Detect meaningful changes. Score with AI.
+      Get alerted instantly. Never miss a competitive move again.
+    </p>
+    <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+      <span class="tag" style="font-size: 14px; padding: 8px 20px;">.NET 10</span>
+      <span class="tag" style="font-size: 14px; padding: 8px 20px;">Blazor WASM</span>
+      <span class="tag" style="font-size: 14px; padding: 8px 20px;">PostgreSQL</span>
+      <span class="tag" style="font-size: 14px; padding: 8px 20px;">OpenAI GPT-4o</span>
+      <span class="tag" style="font-size: 14px; padding: 8px 20px;">Docker</span>
+    </div>
+  </div>
+  <div class="slide-number">1 / 12</div>
+</section>
+
+<!-- SLIDE 2: PROBLEM -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">The Problem</div>
+    <h2>Competitive intelligence is broken</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-icon red">✕</div>
+        <h4>Manual checking</h4>
+        <p>Teams manually visit competitor websites hoping to spot changes — inconsistent, easy to miss, rarely done on schedule.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon red">✕</div>
+        <h4>Stale data</h4>
+        <p>Spreadsheets and docs go out of date within days. By the time you notice a pricing change, you've already lost deals.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon red">✕</div>
+        <h4>No signal, all noise</h4>
+        <p>Generic monitoring tools drown you in alerts for CSS tweaks and version bumps while missing real strategic moves.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon red">✕</div>
+        <h4>5–10 hours per week</h4>
+        <p>That's what competitive analysts waste on manual tracking. Time that should go into strategy, not surveillance.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number">2 / 12</div>
+</section>
+
+<!-- SLIDE 3: SOLUTION -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">The Solution</div>
+    <h2>What Rivalscope does</h2>
+    <p class="subtitle">An automated intelligence pipeline that turns competitor tracking from a chore into a continuous, AI-powered stream of actionable insights.</p>
+
+    <div class="flow-row">
+      <div class="flow-step"><div class="step-label">1</div> Monitor<br><span style="font-size: 11px; color: var(--text-muted);">Fetches sources</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-label">2</div> Detect<br><span style="font-size: 11px; color: var(--text-muted);">Hash comparison</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-label">3</div> Score<br><span style="font-size: 11px; color: var(--text-muted);">AI significance</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-label">4</div> Alert<br><span style="font-size: 11px; color: var(--text-muted);">Slack / Email</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-label">5</div> Brief<br><span style="font-size: 11px; color: var(--text-muted);">AI summary</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-label">6</div> Battlecard<br><span style="font-size: 11px; color: var(--text-muted);">Auto-update</span></div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-number">15min</div>
+        <div class="stat-label">Detection cycle</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">5min</div>
+        <div class="stat-label">Alert delivery SLA</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">0.0–1.0</div>
+        <div class="stat-label">Significance scoring</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">3</div>
+        <div class="stat-label">User roles</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number">3 / 12</div>
+</section>
+
+<!-- SLIDE 4: USER STORIES -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">Capabilities</div>
+    <h2>Five user stories — one platform</h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <h4>📋 Register & Manage Sources <span style="color: var(--accent); font-weight: 400; font-size: 12px;">P1 — MVP</span></h4>
+        <p>Add competitors with web pages, RSS feeds, social profiles. Update, pause, resume, or archive sources. Full lifecycle management with role-based access.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>🔍 Detect & Score Changes <span style="color: var(--accent); font-weight: 400; font-size: 12px;">P1 — Core</span></h4>
+        <p>Background worker fetches sources every 15 minutes. SHA-256 hash detects changes. AI scores significance 0.0 (noise) to 1.0 (critical). User feedback improves scoring.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>📧 Briefings & Alerts <span style="color: var(--accent); font-weight: 400; font-size: 12px;">P2</span></h4>
+        <p>AI-generated briefings summarize meaningful changes. Real-time Slack or email alerts for high-significance events. Per-user quiet hours and thresholds.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>📊 Pricing & Feature History <span style="color: var(--accent); font-weight: 400; font-size: 12px;">P2</span></h4>
+        <p>Chronological timeline of every detected change. Before/after content comparison. Filter by date range and significance.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>🛡️ Auto-Update Battlecards <span style="color: var(--accent); font-weight: 400; font-size: 12px;">P3</span></h4>
+        <p>Living competitive comparison documents that update automatically. Versioned with one-click revert. Track exactly what changed and when.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number">4 / 12</div>
+</section>
+
+<!-- SLIDE 5: ARCHITECTURE -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">Architecture</div>
+    <h2>Clean Architecture · CQRS · Event-Driven</h2>
+    <p class="subtitle">Four-layer .NET 10 solution with a Python AI service, all containerized.</p>
+
+    <div class="grid grid-2" style="margin-bottom: 24px;">
+      <div class="card" style="background: var(--bg-card); border-left: 3px solid #3b82f6;">
+        <h4>Domain</h4>
+        <p style="margin: 0;">Entities, value objects, <code>Result&lt;T&gt;</code>, tenant-scoped interfaces. Zero external dependencies.</p>
+      </div>
+      <div class="card" style="background: var(--bg-card); border-left: 3px solid #22c55e;">
+        <h4>Application</h4>
+        <p style="margin: 0;">CQRS via MediatR. Commands, queries, handlers, pipeline behaviors (validation, logging, operation tagging).</p>
+      </div>
+      <div class="card" style="background: var(--bg-card); border-left: 3px solid #a855f7;">
+        <h4>Infrastructure</h4>
+        <p style="margin: 0;">EF Core + Npgsql, MassTransit + Azure SB, Serilog, Redis, Slack/Email adapters, background workers.</p>
+      </div>
+      <div class="card" style="background: var(--bg-card); border-left: 3px solid #f59e0b;">
+        <h4>WebApi / UI</h4>
+        <p style="margin: 0;">ASP.NET Minimal APIs, Blazor WebAssembly PWA, Scalar API docs, JWT auth, rate limiting.</p>
+      </div>
+    </div>
+
+    <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────┐
+│                     <span class="hl">Web Browser (Blazor PWA)</span>                │
+└──────────────────────────┬──────────────────────────────────┘
+                           │ REST API
+                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│  <span class="hl">ASP.NET WebApi</span> │ <span class="hl">MediatR</span> (CQRS) │ <span class="hl">Pipeline Behaviors</span>  │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+        ┌──────────────┼──────────────┐
+        ▼              ▼              ▼
+  <span class="hl">Domain</span>      <span class="hl">Application</span>    <span class="hl">Infrastructure</span>
+  Entities    Handlers      EF Core · MassTransit
+  Value Objs  Ports         Serilog · Adapters · Workers
+                       │
+              ┌────────┼────────┐
+              ▼        ▼        ▼
+        <span class="hl">PostgreSQL</span>  <span class="hl">Redis</span>   <span class="hl">Azure SB</span>
+                       │
+                       ▼
+              <span class="hl">Python AI Service</span>
+              FastAPI · OpenAI · Qdrant
+    </div>
+  </div>
+  <div class="slide-number">5 / 12</div>
+</section>
+
+<!-- SLIDE 6: DATA FLOW -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">Data Flow</div>
+    <h2>From monitoring to alert — in 3 steps</h2>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h4>1️⃣ Source Monitoring Cycle (every 15 min)</h4>
+      <div class="architecture-diagram" style="font-size: 12px; padding: 20px; background: var(--bg-dark);">
+<span class="hl">MonitoringWorker</span> ──HTTP GET──► <span class="hl">Competitor URL</span>
+       │
+       ├─ Hash content (SHA-256)
+       ├─ Compare with LastContentHash
+       │
+       └─ If changed ──MediatR──► <span class="hl">ScoreChangeHandler</span>
+                                    │
+                                    ├─ Compute diff (line-by-line)
+                                    ├─ Score significance (0.0–1.0)
+                                    ├─ Save ChangeEvent to DB
+                                    └─ Publish <span class="hl">ChangeScoredNotification</span>
+                                         │
+                                         ▼
+                                    <span class="hl">ChangeScoredHandler</span>
+                                    Publish MassTransit IntegrationEvent
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h4>2️⃣ Alert Delivery (within 5 min)</h4>
+      <div class="architecture-diagram" style="font-size: 12px; padding: 20px; background: var(--bg-dark);">
+<span class="hl">ChangeDetectedConsumer</span> (MassTransit)
+       │
+       ├─ Look up AlertConfigs for team
+       ├─ Filter by MinSignificance & Enabled
+       │
+       ├─ For each Slack channel ──► <span class="hl">SlackAlertAdapter</span> (POST webhook)
+       └─ For each email ──► <span class="hl">EmailAlertAdapter</span> (SMTP)
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>3️⃣ Briefing Generation (on demand)</h4>
+      <div class="architecture-diagram" style="font-size: 12px; padding: 20px; background: var(--bg-dark);">
+User ──POST──► <span class="hl">GenerateBriefingHandler</span>
+                │
+                ├─ Query ChangeEvents for competitor/time range
+                ├─ Call <span class="hl">AI Service</span> POST /api/summarize
+                │    └─ OpenAI GPT-4o-mini generates summary
+                ├─ Create Briefing entity
+                └─ Publish <span class="hl">BriefingGeneratedNotification</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number">6 / 12</div>
+</section>
+
+<!-- SLIDE 7: TECH STACK -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">Technology</div>
+    <h2>Modern stack, production-ready</h2>
+
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-icon blue">◆</div>
+        <h4>Backend</h4>
+        <p>.NET 10 / C# 13 · ASP.NET Minimal APIs · MediatR 12 · FluentValidation · EF Core 10 + Npgsql · MassTransit · Polly · Serilog</p>
+      </div>
+      <div class="card">
+        <div class="card-icon cyan">◆</div>
+        <h4>Frontend</h4>
+        <p>Blazor WebAssembly .NET 10 · PWA-capable · Scalar API Reference · Role-based UI · Responsive design</p>
+      </div>
+      <div class="card">
+        <div class="card-icon purple">◆</div>
+        <h4>AI Layer</h4>
+        <p>Python 3.12 · FastAPI · OpenAI GPT-4o-mini · Qdrant vector store · LangChain · httpx · python-json-logger</p>
+      </div>
+      <div class="card">
+        <div class="card-icon green">◆</div>
+        <h4>Storage</h4>
+        <p>PostgreSQL 16 (primary) · Redis 7 (cache) · Qdrant (vectors) · EF Core migrations · Append-only audit log</p>
+      </div>
+      <div class="card">
+        <div class="card-icon orange">◆</div>
+        <h4>DevOps</h4>
+        <p>Docker · docker-compose · GitHub Actions CI/CD · Multi-stage Dockerfiles · Rolling file logs (90-day)</p>
+      </div>
+      <div class="card">
+        <div class="card-icon red">◆</div>
+        <h4>Security</h4>
+        <p>JWT Bearer + OIDC · 3 role RBAC · Multi-tenant isolation · AI guardrails · PII redaction · Rate limiting · Audit trail</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number">7 / 12</div>
+</section>
+
+<!-- SLIDE 8: API -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">Developer Experience</div>
+    <h2>RESTful API · JSON everywhere</h2>
+    <p class="subtitle">23 endpoints covering all CRUD operations + events + history.</p>
+
+    <div class="grid grid-2">
+      <div class="card" style="overflow: hidden;">
+        <h4 style="color: var(--accent);">📦 Source Registry</h4>
+        <div style="font-size: 12px; font-family: monospace; color: var(--text-muted); line-height: 2;">
+          <span style="color: #22c55e;">POST</span>   /api/v1/competitors<br>
+          <span style="color: #3b82f6;">GET</span>    /api/v1/competitors<br>
+          <span style="color: #3b82f6;">GET</span>    /api/v1/competitors/{id}<br>
+          <span style="color: #f59e0b;">PUT</span>    /api/v1/competitors/{id}<br>
+          <span style="color: #ef4444;">DELETE</span> /api/v1/competitors/{id}<br>
+          <span style="color: #f59e0b;">PUT</span>    /.../competitors/{cid}/sources/{sid}<br>
+          <span style="color: #f59e0b;">POST</span>   /.../sources/{sid}/pause<br>
+          <span style="color: #f59e0b;">POST</span>   /.../sources/{sid}/resume<br>
+          <span style="color: #ef4444;">DELETE</span> /.../sources/{sid}
+        </div>
+      </div>
+      <div class="card" style="overflow: hidden;">
+        <h4 style="color: var(--accent);">📊 Intelligence</h4>
+        <div style="font-size: 12px; font-family: monospace; color: var(--text-muted); line-height: 2;">
+          <span style="color: #3b82f6;">GET</span>    /api/v1/competitors/{id}/changes<br>
+          <span style="color: #f59e0b;">POST</span>   /api/v1/changes/{id}/feedback<br>
+          <span style="color: #3b82f6;">GET</span>    /api/v1/competitors/{id}/pricing-history<br>
+          <span style="color: #3b82f6;">GET</span>    /api/v1/competitors/{id}/feature-history<br>
+          <span style="color: #f59e0b;">POST</span>   /api/v1/competitors/{id}/briefings<br>
+          <span style="color: #3b82f6;">GET</span>    /api/v1/briefings/{id}<br>
+          <span style="color: #3b82f6;">GET</span>    /api/v1/competitors/{id}/briefings<br>
+          <span style="color: #3b82f6;">GET</span>    /api/v1/competitors/{id}/battlecard<br>
+          <span style="color: #f59e0b;">POST</span>   /api/v1/competitors/{id}/battlecard
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 16px;">
+      <span class="tag" style="font-size: 13px;">📘 Full API reference at /scalar (when running)</span>
+    </div>
+  </div>
+  <div class="slide-number">8 / 12</div>
+</section>
+
+<!-- SLIDE 9: SECURITY -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">Security & Compliance</div>
+    <h2>Enterprise-ready from day one</h2>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-icon green">✓</div>
+        <h4>Multi-Tenant Isolation</h4>
+        <p>Every entity carries a TeamId. EF Core query interceptor automatically filters all queries by the current user's tenant. Background workers see all tenants (correct by design).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon green">✓</div>
+        <h4>Role-Based Access Control</h4>
+        <p>Admin (full access), Editor (configure sources/alerts), Viewer (read-only). Enforced at API layer. Viewer mutation attempts get 403 Forbidden.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon green">✓</div>
+        <h4>Append-Only Audit Trail</h4>
+        <p>Every state-changing operation logs user, team, action, entity type/id, and before/after values to an immutable audit log — automatic via SaveChanges interceptor.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon green">✓</div>
+        <h4>AI Guardrails</h4>
+        <p>Prompt-injection detection blocks system prompt override attempts. PII redaction (SSN, email, credit cards) on all AI-bound data. Rate limiting: 100 req/min default.</p>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px;">
+      <span class="tag">JWT Bearer</span>
+      <span class="tag">OIDC</span>
+      <span class="tag">Row-Level Security</span>
+      <span class="tag">CORS</span>
+      <span class="tag">X-Frame-Options</span>
+      <span class="tag">HSTS</span>
+      <span class="tag">X-Content-Type-Options</span>
+      <span class="tag">Forwarded Headers</span>
+    </div>
+  </div>
+  <div class="slide-number">9 / 12</div>
+</section>
+
+<!-- SLIDE 10: LOGS & OBSERVABILITY -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">Observability</div>
+    <h2>Comprehensive JSON logging</h2>
+    <p class="subtitle">Every operation logged in structured JSON format, separated by CRUD type, rotated daily.</p>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h4>📁 Per-function log files</h4>
+        <div style="font-family: monospace; font-size: 12px; color: var(--accent); line-height: 2;">
+          logs/create-2026-06-29.json<br>
+          logs/read-2026-06-29.json<br>
+          logs/update-2026-06-29.json<br>
+          logs/delete-2026-06-29.json<br>
+          logs/rivalscope-all-2026-06-29.json<br>
+          logs/audit-2026-06-29.json
+        </div>
+      </div>
+      <div class="card">
+        <h4>📊 Structured JSON format</h4>
+        <div style="font-family: monospace; font-size: 11px; color: var(--text-muted); line-height: 1.6;">
+{<br>
+  "@t": "2026-06-29T10:17:38Z",<br>
+  "@mt": "Handled {RequestName} in {ElapsedMs}ms",<br>
+  "OperationType": "Create",<br>
+  "EntityType": "Competitor",<br>
+  "CorrelationId": "a1b2c3d4",<br>
+  "Application": "Rivalscope",<br>
+  "MachineName": "dev-server-1"<br>
+}
+        </div>
+      </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 20px; font-size: 14px;">
+      Serilog on .NET · python-json-logger on AI Service · 90-day retention · Console output in development
+    </p>
+  </div>
+  <div class="slide-number">10 / 12</div>
+</section>
+
+<!-- SLIDE 11: GETTING STARTED -->
+<section class="slide">
+  <div class="slide-content">
+    <div class="badge">Quick Start</div>
+    <h2>Up and running in 5 minutes</h2>
+
+    <div class="grid grid-2" style="margin-bottom: 24px;">
+      <div class="card" style="background: var(--bg-dark); border: 1px solid var(--border); font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.8; overflow-x: auto;">
+        <span style="color: var(--accent);"># Start infrastructure</span>
+        docker compose up -d postgres redis qdrant
+
+        <span style="color: var(--accent);"># Run migrations</span>
+        cd scripts && bash migrate.sh
+
+        <span style="color: var(--accent);"># Start API</span>
+        cd src/Rivalscope.WebApi && dotnet run
+
+        <span style="color: var(--accent);"># Start AI service</span>
+        cd src/Rivalscope.AiService
+        pip install -r requirements.txt
+        OPENAI_API_KEY=sk-... uvicorn app.main:app
+      </div>
+      <div class="card">
+        <h4>Or with Docker Compose (full stack):</h4>
+        <div style="background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.8;">
+          <span style="color: var(--accent);">OPENAI_API_KEY=$KEY docker compose up</span>
+        </div>
+        <div style="margin-top: 16px;">
+          <p style="font-size: 13px;"><strong>API:</strong> http://localhost:5000</p>
+          <p style="font-size: 13px;"><strong>API Docs:</strong> http://localhost:5000/scalar</p>
+          <p style="font-size: 13px;"><strong>Blazor UI:</strong> http://localhost:5080</p>
+          <p style="font-size: 13px;"><strong>AI Service:</strong> http://localhost:8000</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center;">
+      <span class="tag" style="padding: 10px 24px; font-size: 14px; background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.3);">
+        Prerequisites: .NET 10 SDK, Python 3.12, Docker
+      </span>
+    </div>
+  </div>
+  <div class="slide-number">11 / 12</div>
+</section>
+
+<!-- SLIDE 12: CLOSING -->
+<section class="slide" style="text-align: center; justify-content: center;">
+  <div class="slide-content" style="text-align: center;">
+    <div class="badge" style="margin-bottom: 24px;">✨ OPEN SOURCE · MVP COMPLETE</div>
+    <h2 style="font-size: clamp(36px, 4vw, 56px); margin-bottom: 16px;">
+      Never miss a competitive move again
+    </h2>
+    <p class="subtitle" style="max-width: 600px; margin: 0 auto 32px;">
+      Rivalscope turns competitive tracking from a manual chore into an automated intelligence pipeline — so your team can focus on strategy, not surveillance.
+    </p>
+
+    <div style="margin-bottom: 32px;">
+      <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">Built with</div>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <span class="tag">.NET 10</span>
+        <span class="tag">C# 13</span>
+        <span class="tag">Blazor WASM</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">EF Core</span>
+        <span class="tag">MediatR</span>
+        <span class="tag">MassTransit</span>
+        <span class="tag">Serilog</span>
+        <span class="tag">FastAPI</span>
+        <span class="tag">OpenAI</span>
+        <span class="tag">Docker</span>
+        <span class="tag">GitHub Actions</span>
+      </div>
+    </div>
+
+    <div style="margin-top: 40px; display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 32px; min-width: 140px;">
+        <div style="font-size: 32px; font-weight: 800; color: var(--accent);">~65%</div>
+        <div style="font-size: 12px; color: var(--text-muted);">MVP Complete</div>
+      </div>
+      <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 32px; min-width: 140px;">
+        <div style="font-size: 32px; font-weight: 800; color: var(--accent);">23</div>
+        <div style="font-size: 12px; color: var(--text-muted);">API Endpoints</div>
+      </div>
+      <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 32px; min-width: 140px;">
+        <div style="font-size: 32px; font-weight: 800; color: var(--accent);">5</div>
+        <div style="font-size: 12px; color: var(--text-muted);">User Stories</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 40px; color: var(--text-muted); font-size: 14px;">
+      Questions? Feedback? Contributions welcome.
+    </p>
+  </div>
+  <div class="slide-number">12 / 12</div>
+</section>
+
+</body>
+</html>
